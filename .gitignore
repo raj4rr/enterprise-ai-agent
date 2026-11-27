@@ -1,0 +1,6 @@
+target/
+.env
+agent-workspace/*
+!.gitkeep
+.idea/
+.DS_Store

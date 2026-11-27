@@ -1,0 +1,89 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: enterprise-ai-agent
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/agentdb}
+    username: ${SPRING_DATASOURCE_USERNAME:agent}
+    password: ${SPRING_DATASOURCE_PASSWORD:agentpass}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+  ai:
+    model:
+      chat: ${AI_CHAT_MODEL:ollama}
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:gpt-4o-mini}
+          temperature: 0.2
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:qwen2.5:7b}
+          temperature: 0.2
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
+    mcp:
+      client:
+        enabled: ${MCP_ENABLED:false}
+        name: enterprise-agent
+        version: 0.1.0
+        request-timeout: 20s
+        type: SYNC
+        stdio:
+          connections: {}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+agent:
+  execution:
+    max-iterations: ${AGENT_MAX_ITERATIONS:8}
+    timeout-seconds: ${AGENT_TIMEOUT_SECONDS:90}
+    require-approval-for-side-effects: ${AGENT_REQUIRE_APPROVAL:true}
+  filesystem:
+    root: ${AGENT_FILESYSTEM_ROOT:./agent-workspace}
+  web:
+    search-url: ${WEB_SEARCH_URL:https://api.tavily.com/search}
+    api-key: ${TAVILY_API_KEY:}
+  email:
+    enabled: ${AGENT_EMAIL_ENABLED:false}
+    from: ${MAIL_FROM:agent@example.com}
+
+logging:
+  level:
+    org.springframework.ai: INFO
+    com.example.agent: INFO
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:postgresql://postgres:5432/agentdb
+  data:
+    redis:
+      host: redis
+agent:
+  filesystem:
+    root: /app/agent-workspace
