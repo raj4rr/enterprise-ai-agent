@@ -45,7 +45,7 @@ cp .env.example .env
 docker compose up -d postgres redis
 ```
 
-PostgreSQL is exposed on host port `5433` to avoid conflicting with a local PostgreSQL on `5432`. Redis is on `6379`.
+PostgreSQL is exposed on host port `5434` to avoid conflicting with a local PostgreSQL on `5432`. Redis is on `6380`.
 
 ## 3. Run locally with Ollama
 
@@ -53,7 +53,7 @@ Start Ollama separately or use the compose profile:
 
 ```bash
 docker compose --profile local-llm up -d ollama
-docker exec -it agent-ollama ollama pull qwen2.5:7b
+docker exec -it agent-ollama ollama pull qwen2.5:1.5b
 ```
 
 Set `OLLAMA_BASE_URL=http://localhost:11434` in `.env` when running the app on your host, then:
@@ -82,13 +82,13 @@ For Docker app + Ollama, start both profiles and use `OLLAMA_BASE_URL=http://oll
 
 ```bash
 docker compose --profile local-llm --profile app up --build
-docker exec -it agent-ollama ollama pull qwen2.5:7b
+docker exec -it agent-ollama ollama pull qwen2.5:1.5b
 ```
 
 ## 6. Call the API
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/agent/run \
+curl -X POST http://localhost:8082/api/v1/agent/run \
   -H 'Content-Type: application/json' \
   -d '{
     "message": "Use the database tool to inspect the agent_task table and summarize the latest task statuses.",
@@ -100,8 +100,8 @@ curl -X POST http://localhost:8080/api/v1/agent/run \
 Health:
 
 ```bash
-curl http://localhost:8080/api/v1/agent/health
-curl http://localhost:8080/actuator/health
+curl http://localhost:8082/api/v1/agent/health
+curl http://localhost:8082/actuator/health
 ```
 
 ## 7. Try tools
